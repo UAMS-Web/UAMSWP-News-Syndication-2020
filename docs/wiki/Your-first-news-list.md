@@ -1,5 +1,3 @@
-Written against v1.2.0.
-
 By the end of this page you will have a page that lists the three newest posts from a news site, as headlines, under a heading of your choosing.
 
 It assumes the plugin is installed and active (see [Installation (README)](https://github.com/UAMS-Web/UAMSWP-News-Syndication-2020#installation)) and that you can edit a page.

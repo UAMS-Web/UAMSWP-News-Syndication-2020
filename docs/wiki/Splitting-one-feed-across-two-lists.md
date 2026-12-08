@@ -1,5 +1,3 @@
-Written against v1.2.0.
-
 A common layout puts the newest story in a large format and the next few below it as headlines. Two shortcodes do it: the first takes the newest item, and the second skips it with `offset`.
 
 ## Steps

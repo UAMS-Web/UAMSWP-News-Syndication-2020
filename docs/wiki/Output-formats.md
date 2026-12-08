@@ -1,5 +1,3 @@
-Written against v1.2.0.
-
 The `output` attribute picks how the list is rendered. The markup is in `generate_shortcode_output()` in [`includes/class-uams-news-syndicate-news.php`](https://github.com/UAMS-Web/UAMSWP-News-Syndication-2020/blob/master/includes/class-uams-news-syndicate-news.php). The plugin's stylesheet, `css/uamswp-news-syndication-news.css`, is loaded only on a post or page whose content contains the shortcode.
 
 `headlines`, `excerpts`, `cards` and `grid` print one `<section>` with the `news_title` heading. `full` prints one `<section>` with no heading. `side` prints one `<section>` per post, and uses `news_title` only as its screen-reader label.

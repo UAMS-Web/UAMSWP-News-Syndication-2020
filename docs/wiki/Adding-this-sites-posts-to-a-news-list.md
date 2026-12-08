@@ -1,5 +1,3 @@
-Written against v1.2.0.
-
 A list that shows a remote news feed can also include posts from the site the shortcode is on, merged into one list and sorted newest first. A list can also show this site's posts alone.
 
 **Warning:** `local` and `local_only` work only on a multisite network. On a single-site install they call `get_site()`, which WordPress defines only on multisite, and the page ends in a fatal error. On a single site, point `host` at the site itself instead (see the last section).
