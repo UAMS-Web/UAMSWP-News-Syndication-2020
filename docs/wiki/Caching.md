@@ -1,5 +1,3 @@
-Written against v1.2.0.
-
 The plugin keeps the posts it fetched in the WordPress object cache, so a page view does not always make a request. What it caches is the list of posts, not the rendered HTML, so a change to the markup or the stylesheet shows at once.
 
 | Source | Cache key | Kept for | Cleared when |

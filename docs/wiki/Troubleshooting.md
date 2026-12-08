@@ -1,5 +1,3 @@
-Written against v1.2.0.
-
 - [Nothing shows, and the page source has an error comment](#nothing-shows-and-the-page-source-has-an-error-comment)
 - [Nothing shows, and the page source has a script tag](#nothing-shows-and-the-page-source-has-a-script-tag)
 - [The heading shows but no posts](#the-heading-shows-but-no-posts)
