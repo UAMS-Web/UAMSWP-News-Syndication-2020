@@ -17,6 +17,8 @@ class UAMS_Syndicate_News_Base
 
     // A property default is not an executable line, so coverage never attributes it to a test and
     // its mutants report as uncovered. NewsBaseTest pins every value of it.
+    // RemoveArrayItem makes one mutant per item of this one array (23), so no marker here can remove one
+    // mutant per mutator it names; tests/mutate-ignore-breadth.baseline.json records the finding (#131).
     // @pest-mutate-ignore:RemoveArrayItem,FalseToTrue,EmptyStringToNotEmpty,IncrementInteger,DecrementInteger
     /**
      * Default attributes applied to all shortcodes that extend this base.
