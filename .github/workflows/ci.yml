@@ -13,7 +13,7 @@ name: CI
 
 on:
   push:
-    branches: [master, staging, dev]
+    branches: [master]
   pull_request:
   workflow_dispatch:
   # The weekly full mutation pass: a scheduled run mutates everything `composer mutate` covers, under the
