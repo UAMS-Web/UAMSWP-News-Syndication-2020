@@ -36,8 +36,9 @@
         "test:integration": "@php tests/Integration/vendor/bin/phpunit --configuration tests/Integration/phpunit.xml",
         "mutate": [
             "Composer\\Config::disableProcessTimeout",
-            "pest --mutate --path=includes"
+            "@php scripts/mutate.php"
         ],
+        "test:mutation-instrument": "@php scripts/check-mutation-instrument.php",
         "stan": "phpstan analyse --no-progress --memory-limit=2G",
         "refactor": "rector",
         "refactor:sweep": "rector --clear-cache --config=rector-sweep.php",
@@ -49,7 +50,8 @@
     "scripts-descriptions": {
         "setup:integration": "Install the Integration suite's own Composer setup (PHPUnit 9.6, wp-phpunit, the polyfills).",
         "test": "Run both suites, each in its own process, so the Unit suite never sees WordPress.",
-        "mutate": "Run mutation testing over the first-party PHP under includes/; the shared CI chain passes --min=100.",
+        "mutate": "Run mutation testing over the first-party PHP under includes/, naming the Unit test files so each mutant child skips the directory scan Patchwork's stream wrapper cannot do; the shared CI chain passes --min=100.",
+        "test:mutation-instrument": "Check that a mutant child can run the test files composer mutate names; the CI mutation job runs this first.",
         "test:unit": "Run the Pest suite that needs no WordPress and no database.",
         "test:integration": "Run the PHPUnit 9.6 suite that boots WordPress through wp-phpunit against the test database."
     }
