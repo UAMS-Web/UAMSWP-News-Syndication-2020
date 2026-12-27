@@ -337,6 +337,60 @@ describe('build_shortcake()', function (): void {
 
         $this->news->build_shortcake();
     });
+
+    it('registers every label, description, option and field setting', function (): void {
+        Functions\when('esc_html__')->returnArg();
+        $captured = null;
+        Functions\expect('shortcode_ui_register_for_shortcode')->once()->andReturnUsing(
+            function (string $tag, array $args) use (&$captured): void {
+                $captured = $args;
+            }
+        );
+
+        $this->news->build_shortcake();
+
+        expect($captured['label'])->toBe('News Syndication')
+            ->and($captured['attrs'])->toBe([
+                [
+                    'label' => 'Format',
+                    'attr' => 'output',
+                    'type' => 'radio',
+                    'options' => [
+                        'headlines' => 'Headline',
+                        'excerpts' => 'Excerpt',
+                        'cards' => 'Card',
+                        'full' => 'Full',
+                    ],
+                    'description' => 'Preferred output format',
+                ],
+                [
+                    'label' => 'Category',
+                    'attr' => 'category',
+                    'type' => 'text',
+                    'description' => 'Please enter the filter / category',
+                ],
+                [
+                    'label' => 'Count',
+                    'attr' => 'count',
+                    'type' => 'number',
+                    'description' => 'Number of news articles to display',
+                    'meta' => ['placeholder' => '1', 'min' => '1', 'step' => '1'],
+                ],
+                [
+                    'label' => 'Offset',
+                    'attr' => 'offset',
+                    'type' => 'number',
+                    'description' => 'Number of news articles to skip',
+                    'meta' => ['placeholder' => '0', 'min' => '0', 'step' => '1'],
+                ],
+                [
+                    'label' => 'Post ID',
+                    'attr' => 'id',
+                    'type' => 'number',
+                    'description' => 'Specific ID of article',
+                ],
+            ]);
+    });
 });
 
 describe('display_shortcode()', function (): void {
