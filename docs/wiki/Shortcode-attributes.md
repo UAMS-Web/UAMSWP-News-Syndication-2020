@@ -10,8 +10,8 @@ Shortcode attributes are text. For the on/off attributes, `1` or `true` turns th
 | `site` | empty | Host and path, such as `news.example.edu/research/`, for a site below the host's root. Overrides `host` when set. |
 | `scheme` | `https` | The scheme of the category links the formats print: `http` or `https`, and any other value becomes `https`. Requests to a remote host are always made over https. |
 | `query` | `posts` | The REST route under `wp-json/wp/v2/` to read. Only letters, digits, `_`, `-` and `/` are kept; an empty result falls back to `posts`. |
-| `local` | off | `1` merges this site's posts into the remote results. Multisite only, and needs `count`; see [Adding this site's posts to a news list](Adding-this-sites-posts-to-a-news-list.md). |
-| `local_only` | off | `1` shows this site's posts only and makes no remote request. Multisite only, and needs `count`. |
+| `local` | off | `1` merges this site's posts into the remote results; see [Adding this site's posts to a news list](Adding-this-sites-posts-to-a-news-list.md). |
+| `local_only` | off | `1` shows this site's posts only and makes no remote request. |
 
 **Allowed hosts.** The host of `site` or `host` must be on the allowed list, or the shortcode prints only an HTML comment (see [Troubleshooting](Troubleshooting.md#nothing-shows-and-the-page-source-has-an-error-comment)). The list holds the organization's two public domains with every subdomain of them, this site's own host, and on a multisite network the current site's domain. `get_allowed_hosts()` in the base class holds the list, and the [`uamswp_news_syndicate_allowed_hosts`](Hooks.md#filters) filter changes it.
 
@@ -66,4 +66,4 @@ The plugin reads the source site's standard REST API, and a few attributes depen
 
 ## The editor form
 
-Where the theme provides Shortcake (the `UAMS_Shortcakes` class), the editor offers a **News Syndication** form with Format, Category, Count and Offset fields. Its **Post ID** and **Background Color** fields write attributes the shortcode does not read (`postid` and `bgCcolor`); use `id` and `style` in the shortcode text instead.
+Where the theme provides Shortcake (the `UAMS_Shortcakes` class), the editor offers a **News Syndication** form with Format, Category, Count, Offset and Post ID fields. **Post ID** writes the `id` attribute, which is sent as a `filter[p]` parameter and so picks a post only where the source site supports the `filter` parameter (see [What the source site has to provide](#what-the-source-site-has-to-provide)). The form has no background color field; add `style` in the shortcode text to put a class on the wrapper.
