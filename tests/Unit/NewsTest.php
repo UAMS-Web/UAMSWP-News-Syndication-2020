@@ -325,14 +325,13 @@ describe('build_shortcake()', function (): void {
                     ->and($args['listItemImage'])->toBe('dashicons-rss')
                     ->and($args['post_type'])->toBe(['post', 'page'])
                     ->and(array_column($args['attrs'], 'attr'))
-                    ->toBe(['output', 'category', 'count', 'offset', 'postid', 'bgCcolor'])
+                    ->toBe(['output', 'category', 'count', 'offset', 'id'])
                     ->and(array_column($args['attrs'], 'type'))
-                    ->toBe(['radio', 'text', 'number', 'number', 'number', 'radio'])
+                    ->toBe(['radio', 'text', 'number', 'number', 'number'])
                     ->and($args['attrs'][0]['options'])
                     ->toBe(['headlines' => 'Headline', 'excerpts' => 'Excerpt', 'cards' => 'Card', 'full' => 'Full'])
                     ->and($args['attrs'][2]['meta'])->toBe(['placeholder' => '1', 'min' => '1', 'step' => '1'])
-                    ->and($args['attrs'][3]['meta'])->toBe(['placeholder' => '0', 'min' => '0', 'step' => '1'])
-                    ->and($args['attrs'][5]['options'])->toBe(['bg-white' => 'White', 'bg-gray' => 'Gray']);
+                    ->and($args['attrs'][3]['meta'])->toBe(['placeholder' => '0', 'min' => '0', 'step' => '1']);
             }
         );
 
@@ -382,7 +381,6 @@ describe('display_shortcode()', function (): void {
 
             return ($this->restResponse)($request);
         });
-        Functions\when('get_site')->justReturn((object) ['domain' => 'this.test', 'path' => '/']);
         Filters\expectApplied('uamswp_news_syndicate_news_output')->andReturnUsing(
             function ($content, $data, $atts) {
                 $this->captured = ['content' => $content, 'data' => $data, 'atts' => $atts];
@@ -542,7 +540,7 @@ describe('display_shortcode()', function (): void {
 
         expect($warnings)->toBe([])
             ->and($this->remoteUrl)->toBeNull()
-            ->and($this->restUrls)->toBe(['https://this.test/wp-json/wp/v2/posts?per_page=0&_embed='])
+            ->and($this->restUrls)->toBe(['https://this.test/wp-json/wp/v2/posts?_embed='])
             ->and($ids($this->captured['data']))->toBe([21]);
     });
 
@@ -637,8 +635,51 @@ describe('display_shortcode()', function (): void {
         '100' => ['100', '100'],
     ]);
 
+    it('sends no per_page with the local request when count is not set (#119)', function (string $attribute): void {
+        $this->restResponse = static fn () => newsResponse(200, [newsLocalPost()]);
+
+        $this->news->display_shortcode(['host' => 'news.uams.edu', $attribute => '1']);
+
+        expect($this->restUrls)->toBe(['https://this.test/wp-json/wp/v2/posts?_embed='])
+            ->and($this->captured['data'])->toHaveCount(1);
+    })->with([
+        'local' => ['local'],
+        'local_only' => ['local_only'],
+    ]);
+
+    it('reads this site address from the home URL without get_site() on a single site (#118)', function (string $home, string $url): void {
+        Functions\expect('get_site')->never();
+        Functions\when('get_home_url')->justReturn($home);
+        $this->restResponse = static fn () => newsResponse(200, [newsLocalPost()]);
+
+        $this->news->display_shortcode(['host' => 'news.uams.edu', 'local_only' => '1', 'count' => '5']);
+
+        expect($this->restUrls)->toBe([$url])
+            ->and($this->captured['data'])->toHaveCount(1);
+    })->with([
+        'site at the root' => ['https://this.test/', 'https://this.test/wp-json/wp/v2/posts?per_page=5&_embed='],
+        'site in a subdirectory' => ['https://this.test/blog', 'https://this.test/blog/wp-json/wp/v2/posts?per_page=5&_embed='],
+    ]);
+
+    it('reads this site address from get_site() on a multisite network (#118)', function (): void {
+        Functions\when('is_multisite')->justReturn(true);
+        Functions\when('get_site')->justReturn((object) ['domain' => 'sub.uams.edu', 'path' => '/news/']);
+        Functions\when('get_blog_details')->alias(
+            static fn (array $args, $get_all = true) => $args['domain'] === 'sub.uams.edu' ? (object) ['blog_id' => 5] : false
+        );
+        Functions\when('get_home_url')->alias(
+            static fn ($blog_id = null) => $blog_id === 5 ? 'https://sub.uams.edu/news/' : 'https://this.test/'
+        );
+        $this->restResponse = static fn () => newsResponse(200, [newsLocalPost()]);
+
+        $this->news->display_shortcode(['host' => 'news.uams.edu', 'local_only' => '1', 'count' => '5']);
+
+        expect($this->restUrls)->toBe(['https://sub.uams.edu/news/wp-json/wp/v2/posts?per_page=5&_embed='])
+            ->and($this->captured['data'])->toHaveCount(1);
+    });
+
     it('caches the merged local result under the local URL key', function (): void {
-        $url = 'https://this.test/wp-json/wp/v2/posts?per_page=0&_embed=';
+        $url = 'https://this.test/wp-json/wp/v2/posts?_embed=';
 
         $this->news->display_shortcode(['host' => 'news.uams.edu', 'local' => '1']);
 
