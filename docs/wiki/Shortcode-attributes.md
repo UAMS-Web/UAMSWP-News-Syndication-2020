@@ -66,4 +66,4 @@ The plugin reads the source site's standard REST API, and a few attributes depen
 
 ## The editor form
 
-Where the theme provides Shortcake (the `UAMS_Shortcakes` class), the editor offers a **News Syndication** form with Format, Category, Count, Offset and Post ID fields. **Post ID** writes the `id` attribute. The form has no background color field; add `style` in the shortcode text to put a class on the wrapper.
+Where the theme provides Shortcake (the `UAMS_Shortcakes` class), the editor offers a **News Syndication** form with Format, Category, Count, Offset and Post ID fields. **Post ID** writes the `id` attribute, which is sent as a `filter[p]` parameter and so picks a post only where the source site supports the `filter` parameter (see [What the source site has to provide](#what-the-source-site-has-to-provide)). The form has no background color field; add `style` in the shortcode text to put a class on the wrapper.
