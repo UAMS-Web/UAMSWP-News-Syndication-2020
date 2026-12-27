@@ -9,6 +9,11 @@ declare(strict_types=1);
 class UAMS_Syndicate_News_Base
 {
     /**
+     * The on/off attributes, normalized to booleans by process_attributes().
+     */
+    private const BOOLEAN_ATTRIBUTES = ['hide_title', 'local', 'local_only', 'include_link', 'hide_img', 'hide_author', 'hide_date'];
+
+    /**
      * Default path used to consume the REST API from an individual site.
      *
      * @var string
@@ -138,6 +143,14 @@ class UAMS_Syndicate_News_Base
         $defaults = array_merge($defaults, $local_defaults);
 
         $atts = shortcode_atts($defaults, $atts, $this->shortcode_name);
+
+        // Shortcode attributes are text, so `false` arrives as a truthy string. Read each on/off attribute once, here,
+        // so every format sees a real boolean.
+        foreach (self::BOOLEAN_ATTRIBUTES as $attribute) {
+            if (array_key_exists($attribute, $atts)) {
+                $atts[$attribute] = wp_validate_boolean($atts[$attribute]);
+            }
+        }
 
         // Attributes that are echoed into markup or script only accept the values they can hold.
         if (! in_array($atts['scheme'] ?? '', ['http', 'https'], true)) {

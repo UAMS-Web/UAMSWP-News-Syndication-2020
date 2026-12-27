@@ -38,6 +38,10 @@ function newsBaseStubCoreFunctions(): void
 
         return $out;
     });
+    // WordPress core's wp_validate_boolean(): the string `false` is off, any other value is cast.
+    Functions\when('wp_validate_boolean')->alias(
+        static fn ($value) => is_bool($value) ? $value : (! (is_string($value) && strtolower($value) === 'false') && (bool) $value)
+    );
     Functions\when('trailingslashit')->alias(static fn ($value) => rtrim((string) $value, '/\\').'/');
     Functions\when('wp_parse_url')->alias(static fn ($url, $component = -1) => parse_url($url, $component));
     Functions\when('esc_url')->alias(
@@ -201,6 +205,29 @@ describe('process_attributes()', function (): void {
 
         expect($result['host'])->toBe('extended.test')
             ->and($result)->not->toHaveKey('local_host');
+    });
+
+    it('reads each on/off attribute as a boolean (#120)', function (string $attribute, mixed $value, bool $expected): void {
+        expect($this->base->process_attributes([$attribute => $value])[$attribute])->toBe($expected);
+    })->with(function (): Generator {
+        $values = [
+            'false' => false, 'False' => false, '0' => false, '' => false,
+            '1' => true, 'true' => true, 'yes' => true,
+        ];
+        foreach (['hide_title', 'local', 'local_only', 'include_link', 'hide_img', 'hide_author', 'hide_date'] as $attribute) {
+            foreach ($values as $value => $expected) {
+                yield "{$attribute}=\"{$value}\"" => [$attribute, (string) $value, $expected];
+            }
+        }
+    });
+
+    it('reads an absent on/off attribute as off and leaves every other attribute as passed (#120)', function (): void {
+        $result = $this->base->process_attributes(['count' => '5', 'category' => 'false', 'offset' => '0']);
+
+        expect($result['hide_img'])->toBeFalse()
+            ->and($result['count'])->toBe('5')
+            ->and($result['category'])->toBe('false')
+            ->and($result['offset'])->toBe('0');
     });
 
     it('passes the shortcode name to shortcode_atts so its filter runs', function (): void {

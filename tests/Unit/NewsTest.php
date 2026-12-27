@@ -105,6 +105,10 @@ function newsStubRequestFunctions(): void
 
         return $out;
     });
+    // WordPress core's wp_validate_boolean(): the string `false` is off, any other value is cast.
+    Functions\when('wp_validate_boolean')->alias(
+        static fn ($value) => is_bool($value) ? $value : (! (is_string($value) && strtolower($value) === 'false') && (bool) $value)
+    );
     Functions\when('trailingslashit')->alias(static fn ($value) => rtrim((string) $value, '/\\').'/');
     Functions\when('wp_parse_url')->alias(static fn ($url, $component = -1) => parse_url($url, $component));
     Functions\when('esc_url')->alias(
@@ -617,6 +621,19 @@ describe('display_shortcode()', function (): void {
         expect($this->restUrls)->toBe(['https://this.test/wp-json/wp/v2/posts?per_page=5&_embed='])
             ->and($ids($this->captured['data']))->toBe([2, 1]);
     });
+
+    it('reads local and local_only as on/off text (#120)', function (string $value, array $urls): void {
+        $this->restResponse = static fn () => newsResponse(200, [newsLocalPost()]);
+
+        $this->news->display_shortcode(['host' => 'news.uams.edu', 'local' => $value, 'count' => '5']);
+
+        expect($this->restUrls)->toBe($urls);
+    })->with([
+        'false is off' => ['false', []],
+        'zero is off' => ['0', []],
+        'one is on' => ['1', ['https://this.test/wp-json/wp/v2/posts?per_page=5&_embed=']],
+        'true is on' => ['true', ['https://this.test/wp-json/wp/v2/posts?per_page=5&_embed=']],
+    ]);
 
     it('keeps a remote post over a local one with the same timestamp', function () use ($ids): void {
         $this->body = (string) json_encode([newsRemotePost(['id' => 1, 'date' => '2024-01-01T00:00:00'])]);
