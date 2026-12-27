@@ -80,7 +80,11 @@ describe('display_shortcode() merged list', function (): void {
         });
         Functions\when('trailingslashit')->alias(static fn ($value) => rtrim((string) $value, '/\\').'/');
         Functions\when('wp_parse_url')->alias(static fn ($url, $component = -1) => parse_url($url, $component));
-        Functions\when('esc_url')->returnArg();
+        // Core's esc_url() prepends http:// to a URL with no scheme, which is how a bare host gets one.
+        Functions\when('esc_url')->alias(
+            static fn ($url) => ($url === '' || str_contains((string) $url, ':') || in_array($url[0], ['/', '#', '?'], true))
+                ? $url : 'http://'.$url
+        );
         Functions\when('esc_attr')->returnArg();
         Functions\when('esc_html')->returnArg();
         Functions\when('esc_js')->returnArg();
