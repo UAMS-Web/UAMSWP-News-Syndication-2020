@@ -172,7 +172,7 @@ class UAMS_Syndicate_News_Base
     }
 
     /**
-     * Read an on/off attribute. A boolean passes through; `0`, `false`, `no`, `off` and an empty value, in any case,
+     * Read an on/off attribute. `0`, `false`, `no`, `off` and an empty value, in any case (a boolean `false` casts to empty),
      * are off, and anything else is on.
      *
      * @param  mixed  $value  The attribute value.
