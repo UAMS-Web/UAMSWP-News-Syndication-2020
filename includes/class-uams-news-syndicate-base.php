@@ -148,7 +148,7 @@ class UAMS_Syndicate_News_Base
         // so every format sees a real boolean.
         foreach (self::BOOLEAN_ATTRIBUTES as $attribute) {
             if (array_key_exists($attribute, $atts)) {
-                $atts[$attribute] = wp_validate_boolean($atts[$attribute]);
+                $atts[$attribute] = $this->read_on_off($atts[$attribute]);
             }
         }
 
@@ -169,6 +169,22 @@ class UAMS_Syndicate_News_Base
         $atts['style'] = implode(' ', array_filter($style_classes));
 
         return $atts;
+    }
+
+    /**
+     * Read an on/off attribute. A boolean passes through; `0`, `false`, `no`, `off` and an empty value, in any case,
+     * are off, and anything else is on.
+     *
+     * @param  mixed  $value  The attribute value.
+     * @return bool True if the option is on.
+     */
+    private function read_on_off($value): bool
+    {
+        if (is_bool($value)) {
+            return $value;
+        }
+
+        return ! in_array(strtolower(trim((string) $value)), ['', '0', 'false', 'no', 'off'], true);
     }
 
     /**

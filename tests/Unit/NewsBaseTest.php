@@ -38,10 +38,6 @@ function newsBaseStubCoreFunctions(): void
 
         return $out;
     });
-    // WordPress core's wp_validate_boolean(): the string `false` is off, any other value is cast.
-    Functions\when('wp_validate_boolean')->alias(
-        static fn ($value) => is_bool($value) ? $value : (! (is_string($value) && strtolower($value) === 'false') && (bool) $value)
-    );
     Functions\when('trailingslashit')->alias(static fn ($value) => rtrim((string) $value, '/\\').'/');
     Functions\when('wp_parse_url')->alias(static fn ($url, $component = -1) => parse_url($url, $component));
     Functions\when('esc_url')->alias(
@@ -211,8 +207,8 @@ describe('process_attributes()', function (): void {
         expect($this->base->process_attributes([$attribute => $value])[$attribute])->toBe($expected);
     })->with(function (): Generator {
         $values = [
-            'false' => false, 'False' => false, '0' => false, '' => false,
-            '1' => true, 'true' => true, 'yes' => true,
+            'false' => false, 'False' => false, '0' => false, '' => false, 'no' => false, 'Off' => false, ' off ' => false,
+            '1' => true, 'true' => true, 'yes' => true, 'on' => true, '2' => true,
         ];
         foreach (['hide_title', 'local', 'local_only', 'include_link', 'hide_img', 'hide_author', 'hide_date'] as $attribute) {
             foreach ($values as $value => $expected) {

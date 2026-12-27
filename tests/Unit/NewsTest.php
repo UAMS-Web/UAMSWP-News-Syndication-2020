@@ -105,10 +105,6 @@ function newsStubRequestFunctions(): void
 
         return $out;
     });
-    // WordPress core's wp_validate_boolean(): the string `false` is off, any other value is cast.
-    Functions\when('wp_validate_boolean')->alias(
-        static fn ($value) => is_bool($value) ? $value : (! (is_string($value) && strtolower($value) === 'false') && (bool) $value)
-    );
     Functions\when('trailingslashit')->alias(static fn ($value) => rtrim((string) $value, '/\\').'/');
     Functions\when('wp_parse_url')->alias(static fn ($url, $component = -1) => parse_url($url, $component));
     Functions\when('esc_url')->alias(
