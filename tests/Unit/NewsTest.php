@@ -691,6 +691,19 @@ describe('display_shortcode()', function (): void {
             ->and($this->captured['data'])->toHaveCount(1);
     });
 
+    it('asks this site for its own posts when site names the remote site (#167)', function (string $attribute, ?string $remoteUrl): void {
+        $this->restResponse = static fn () => newsResponse(200, [newsLocalPost()]);
+
+        $this->news->display_shortcode(['site' => 'news.uams.edu/research/', $attribute => '1', 'count' => '5']);
+
+        expect($this->restUrls)->toBe(['https://this.test/wp-json/wp/v2/posts?per_page=5&_embed='])
+            ->and($this->remoteUrl)->toBe($remoteUrl)
+            ->and($this->captured['data'])->toHaveCount(1);
+    })->with([
+        'local' => ['local', 'https://news.uams.edu/research/wp-json/wp/v2/posts?per_page=5&_embed='],
+        'local_only' => ['local_only', null],
+    ]);
+
     it('caches the merged local result under the local URL key', function (): void {
         $url = 'https://this.test/wp-json/wp/v2/posts?_embed=';
 
