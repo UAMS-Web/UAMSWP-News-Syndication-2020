@@ -37,7 +37,15 @@ Rector, PHPStan and Pint come from the shared `code-quality` standard. `composer
 
 ## Continuous integration
 
-Pull requests are gated by the GitHub Actions workflow in [`.github/workflows/ci.yml`](.github/workflows/ci.yml). It runs Pint, Rector (dry run), PHPStan and the Unit suite on PHP 8.4 on every pull request and on pushes to `dev`, `staging` and `master`. A failing job fails the `CI` check.
+Pull requests are gated by the GitHub Actions workflow in [`.github/workflows/ci.yml`](.github/workflows/ci.yml). It runs on every pull request, on pushes to `master`, and weekly, and calls the shared chain in `UAMS-Web/uams-ci-workflows` at a pinned release tag. The chain runs:
+
+- Pint, Rector (dry run), PHPStan and the Unit suite on PHP 8.4.
+- Mutation testing over `includes/`: only the changed files on a pull request or a push, everything on the weekly run.
+- A parse of every shipped PHP file on PHP 8.2, the oldest supported version.
+- A check that a GitHub download holds only what the plugin runs.
+- Repository checks: `composer.lock` freshness, unedited synced files, no emoji in the docs, and every workflow job listed under `CI`.
+
+A failing job fails the `CI` check, which `master` requires.
 
 ## Credits
 
