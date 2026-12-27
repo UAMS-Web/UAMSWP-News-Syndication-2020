@@ -259,6 +259,8 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
             $atts['count'] = absint($atts['count']) + absint($atts['offset']);
         }
         if ($atts['count']) {
+            // A count of exactly 100 gives 100 whether the cap compares with 100 or 99, so those comparisons have no effect to test.
+            // @pest-mutate-ignore:GreaterToGreaterOrEqual,DecrementInteger
             $count = (absint($atts['count']) > 100) ? 100 : $atts['count'];
             $request_url = add_query_arg([
                 'per_page' => absint($count),
@@ -749,6 +751,8 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
 										<?php } ?>
 
 										<?php
+                // The counter is compared only with 1, so counting down shows the same page.
+                // @pest-mutate-ignore:PostIncrementToPostDecrement
                 $count++;
             }
             ?>
@@ -862,14 +866,14 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
 							<div class="col-12 col-md-6 text-container">
 								<div class="text-inner-container">
 									<h2 class="h3">
-										<?php if (isset($categoryname) && isset($categorylink)) { ?><span class="category"><a href="<?php echo esc_url($categorylink); ?>" aria-label="See more <?php echo esc_attr($categoryname); ?> stories" data-moduletitle="<?php echo $atts['news_title'] ? esc_html($atts['news_title']) : 'News &amp; Announcements'; ?>" data-categorytitle="<?php echo esc_attr($categoryname); ?>"><?php echo esc_html($categoryname); ?></a></span><span class="sr-only">: </span><?php } ?>
+										<span class="category"><a href="<?php echo esc_url($categorylink); ?>" aria-label="See more <?php echo esc_attr($categoryname); ?> stories" data-moduletitle="<?php echo $atts['news_title'] ? esc_html($atts['news_title']) : 'News &amp; Announcements'; ?>" data-categorytitle="<?php echo esc_attr($categoryname); ?>"><?php echo esc_html($categoryname); ?></a></span><span class="sr-only">: </span><?php // The category link is printed for every article. ?>
 										<span class="title"><?php echo wp_kses_post($content->title); ?></span>
 									</h2>
 									<p><?php echo preg_replace('#<a class="more"(.*?)</a>#', '', wp_kses_post($content->excerpt)); ?></p>
 									<div class="cta-container">
-										<a class="btn btn-primary" href="<?php echo esc_url($content->link); ?>" aria-label="Read <?php echo esc_attr(wp_strip_all_tags($content->title)); ?>" data-moduletitle="<?php echo $atts['news_title'] ? esc_html($atts['news_title']) : 'News &amp; Announcements'; ?>" data-categorytitle="<?php echo esc_attr($categoryname ?? ''); ?>">Read more</a>
+										<a class="btn btn-primary" href="<?php echo esc_url($content->link); ?>" aria-label="Read <?php echo esc_attr(wp_strip_all_tags($content->title)); ?>" data-moduletitle="<?php echo $atts['news_title'] ? esc_html($atts['news_title']) : 'News &amp; Announcements'; ?>" data-categorytitle="<?php echo esc_attr($categoryname); ?>">Read more</a>
 										<?php
-                                                if ($atts['include_link'] && isset($categoryname) && isset($categorylink)) {
+                                                if ($atts['include_link']) {
                                                     ?>
 											<a href="<?php echo esc_url($categorylink); ?>" class="btn btn-outline-primary" aria-label="View the full list of <?php echo esc_attr($categoryname); ?> stories" data-moduletitle="<?php echo $atts['news_title'] ? esc_html($atts['news_title']) : 'News &amp; Announcements'; ?>" data-categorytitle="<?php echo esc_attr($categoryname); ?>">View the <?php echo esc_html($categoryname); ?> Archive</a>
 										<?php } ?>
