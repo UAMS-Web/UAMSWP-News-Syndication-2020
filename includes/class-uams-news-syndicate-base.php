@@ -180,10 +180,6 @@ class UAMS_Syndicate_News_Base
      */
     private function read_on_off($value): bool
     {
-        if (is_bool($value)) {
-            return $value;
-        }
-
         return ! in_array(strtolower(trim((string) $value)), ['', '0', 'false', 'no', 'off'], true);
     }
 

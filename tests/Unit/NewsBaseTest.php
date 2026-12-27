@@ -208,7 +208,7 @@ describe('process_attributes()', function (): void {
     })->with(function (): Generator {
         $values = [
             'false' => false, 'False' => false, '0' => false, '' => false, 'no' => false, 'Off' => false, ' off ' => false,
-            '1' => true, 'true' => true, 'yes' => true, 'on' => true, '2' => true,
+            '1' => true, 'true' => true, 'yes' => true, 'on' => true, '2' => true, '0.0' => true,
         ];
         foreach (['hide_title', 'local', 'local_only', 'include_link', 'hide_img', 'hide_author', 'hide_date'] as $attribute) {
             foreach ($values as $value => $expected) {
