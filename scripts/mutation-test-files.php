@@ -22,7 +22,7 @@ return (static function (): array {
 
     foreach ($files as $file) {
         if ($file->isFile() && str_ends_with($file->getFilename(), 'Test.php')) {
-            $tests[] = 'tests/Unit/'.str_replace('\\', '/', substr($file->getPathname(), strlen($root.'/tests/Unit/')));
+            $tests[] = 'tests'.DIRECTORY_SEPARATOR.'Unit'.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, substr($file->getPathname(), strlen($root.'/tests/Unit/')));
         }
     }
 
