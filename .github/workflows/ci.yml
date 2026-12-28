@@ -13,7 +13,7 @@ name: CI
 
 on:
   push:
-    branches: [master, staging, dev]
+    branches: [master]
   pull_request:
   workflow_dispatch:
   # The weekly full mutation pass: a scheduled run mutates everything `composer mutate` covers, under the
@@ -32,9 +32,11 @@ permissions:
 
 jobs:
   checks:
-    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.20.0
+    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.28.2
     with:
-      linux-only: true
+      # The unit tests run on Linux, Windows and macOS; the chain decides which other jobs do
+      # (UAMS-Web/uams-claude-skills#1387).
+      linux-only: false
       pest-command: composer test:unit
       mutate-paths: includes
       mutate-ignore-paths: includes
