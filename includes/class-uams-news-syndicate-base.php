@@ -142,15 +142,15 @@ class UAMS_Syndicate_News_Base
         $atts = shortcode_atts($defaults, $atts, $this->shortcode_name);
 
         // Attributes that are echoed into markup or script only accept the values they can hold.
-        if (! in_array($atts['scheme'] ?? '', ['http', 'https'], true)) {
+        if (($atts['scheme'] ?? null) !== 'http') {
             $atts['scheme'] = 'https';
         }
 
-        if (! preg_match('/^[A-Za-z_$][A-Za-z0-9_$]*$/', (string) ($atts['object'] ?? ''))) {
+        if (! preg_match('/^[A-Za-z_$][A-Za-z0-9_$]*$/', (string) ($atts['object'] ?? null))) {
             $atts['object'] = 'json_data';
         }
 
-        if (! in_array($atts['news_position'] ?? '', ['left', 'right'], true)) {
+        if (($atts['news_position'] ?? null) !== 'right') {
             $atts['news_position'] = 'left';
         }
 
