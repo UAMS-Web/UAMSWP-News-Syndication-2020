@@ -171,7 +171,28 @@ describe('process_attributes()', function (): void {
         'quote and bracket removed' => ['bg-gray" onclick="x<b>', 'bg-gray onclickxb'],
         'only junk' => ['"<>', ''],
         'empty' => ['', ''],
+        'junk between classes leaves no extra space' => ['"<> bg-gray "<> wide', 'bg-gray wide'],
     ]);
+
+    it('passes only the class tokens to sanitize_html_class, none for surrounding space', function (): void {
+        $seen = [];
+        Functions\when('sanitize_html_class')->alias(static function ($class) use (&$seen) {
+            $seen[] = $class;
+
+            return $class;
+        });
+
+        $this->base->process_attributes(['style' => '  bg-gray  ']);
+
+        expect($seen)->toBe(['bg-gray']);
+    });
+
+    it('coerces a non-string object or style, as a filter-altered default can supply', function (): void {
+        $result = $this->base->process_attributes(['object' => 123, 'style' => 5]);
+
+        expect($result['object'])->toBe('json_data')
+            ->and($result['style'])->toBe('5');
+    });
 
     it('overrides a default with a local default of the same name', function (): void {
         $this->base->local_default_atts = ['host' => 'local.test'];
@@ -332,6 +353,13 @@ describe('build_initial_request()', function (): void {
         expect($this->base->build_initial_request($this->remote, $this->atts)['url'])->toBe('ESCAPED/postsab');
     });
 
+    it('accepts a non-string query, as a filter-altered default can supply', function (): void {
+        $this->atts['query'] = 123;
+
+        expect($this->base->build_initial_request($this->remote, $this->atts)['url'])
+            ->toBe('https://news.uams.edu/wp-json/wp/v2/123');
+    });
+
     it('limits the query to a route under the REST base', function (string $query, string $expected): void {
         $this->atts['query'] = $query;
 
@@ -386,6 +414,15 @@ describe('allowed hosts', function (): void {
         'another domain' => ['example.com', false],
         'empty' => ['', false],
     ]);
+});
+
+describe('allowed hosts in mixed case', function (): void {
+    it('matches a filtered host written in upper case', function (): void {
+        Filters\expectApplied('uamswp_news_syndicate_allowed_hosts')->andReturn(['Partner.TEST']);
+
+        expect($this->base->is_allowed_host('partner.test'))->toBeTrue()
+            ->and($this->base->is_allowed_host('www.partner.test'))->toBeTrue();
+    });
 });
 
 describe('get_request_url()', function (): void {
