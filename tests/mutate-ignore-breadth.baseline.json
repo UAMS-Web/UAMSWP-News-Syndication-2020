@@ -1,0 +1,10 @@
+{
+    "findings": [
+        {
+            "path": "includes/class-uams-news-syndicate-base.php",
+            "marker": "// @pest-mutate-ignore:RemoveArrayItem,FalseToTrue,EmptyStringToNotEmpty,IncrementInteger,DecrementInteger",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=23, FalseToTrue=8, EmptyStringToNotEmpty=6, IncrementInteger=1, DecrementInteger=1"
+        }
+    ]
+}
