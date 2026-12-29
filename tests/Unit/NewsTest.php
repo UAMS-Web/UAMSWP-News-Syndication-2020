@@ -918,13 +918,18 @@ describe('process_local_posts()', function (): void {
             ->toBe('');
     });
 
-    it('uses the thumbnail size when there is no post-thumbnail size (#64)', function (): void {
-        newsStubLocalMedia(['thumbnail', 'aspect-16-9']);
+    it('picks the thumbnail from post-thumbnail, then aspect-16-9-small, then the original (#176)', function (array $sizes, string $expected): void {
+        newsStubLocalMedia($sizes);
 
-        $subset = current($this->news->process_local_posts([newsLocalPost(newsLocalLinks())], ['output' => 'json']));
+        $subset = current($this->news->process_local_posts([newsLocalPost(newsLocalLinks())], ['output' => 'excerpts']));
 
-        expect($subset->thumbnail)->toBe('https://img.test/local-thumbnail.jpg');
-    });
+        expect($subset->thumbnail)->toBe("https://img.test/local-{$expected}.jpg");
+    })->with([
+        'post-thumbnail first' => [['post-thumbnail', 'aspect-16-9-small', 'thumbnail'], 'post-thumbnail'],
+        'both sizes' => [['thumbnail', 'aspect-16-9-small'], 'aspect-16-9-small'],
+        'thumbnail alone' => [['thumbnail'], 'original'],
+        'no resized picture' => [[], 'original'],
+    ]);
 
     it('uses the 16:9 size without a small image when the small size is absent', function (): void {
         newsStubLocalMedia(['post-thumbnail', 'aspect-16-9']);
