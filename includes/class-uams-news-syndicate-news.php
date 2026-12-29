@@ -132,21 +132,9 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
                     /** ID - ID of specific of articles */
                     [
                         'label' => esc_html__('Post ID', 'uamswp_news'),
-                        'attr' => 'postid',
+                        'attr' => 'id',
                         'type' => 'number',
                         'description' => 'Specific ID of article',
-                    ],
-
-                    /** Output format */
-                    [
-                        'label' => esc_html__('Background Color', 'uamswp_news'),
-                        'attr' => 'bgCcolor',
-                        'type' => 'radio',
-                        'options' => [
-                            'bg-white' => 'White',
-                            'bg-gray' => 'Gray',
-                        ],
-                        'description' => 'Preferred background color',
                     ],
 
                 ],
@@ -327,16 +315,24 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
                     $local_atts[$attribute] = $value;
                 }
             }
-            $local_atts['host'] = get_site()->domain.get_site()->path;
+            // get_site() exists only on a multisite network; a single site reads its own address from the home URL.
+            if (is_multisite()) {
+                $local_atts['host'] = get_site()->domain.get_site()->path;
+            } else {
+                $home_url_data = wp_parse_url(trailingslashit(get_home_url()));
+                $local_atts['host'] = $home_url_data['host'].$home_url_data['path'];
+            }
             $local_atts['count'] = $atts['count'];
             $local_url = $this->get_request_url($local_atts);
             $request = $this->build_initial_request($local_url, $local_atts);
             $request_url = $this->build_taxonomy_filters($local_atts, $request['url']);
-            $local_count = min(absint($local_atts['count']), 100);
-            $request_url = add_query_arg([
-                'per_page' => $local_count,
-                '_embed' => '',
-            ], $request_url);
+            // A per_page of 0 is rejected by the REST API (its minimum is 1), so it is sent only with a count.
+            $local_query = [];
+            if ($local_atts['count']) {
+                $local_query['per_page'] = min(absint($local_atts['count']), 100);
+            }
+            $local_query['_embed'] = '';
+            $request_url = add_query_arg($local_query, $request_url);
             $last_changed = wp_cache_get_last_changed('uamswp-news');
             $cache_key = md5($request_url).':'.$last_changed;
             // The local request runs as the current user, so only anonymous results are shared through the cache.

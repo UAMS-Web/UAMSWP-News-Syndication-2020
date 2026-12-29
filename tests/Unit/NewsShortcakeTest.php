@@ -28,7 +28,7 @@ it('labels and describes every field of the Shortcake form', function (): void {
     (new UAMS_Syndicate_News)->build_shortcake();
 
     expect(array_column($attrs, 'label'))
-        ->toBe(['Format', 'Category', 'Count', 'Offset', 'Post ID', 'Background Color'])
+        ->toBe(['Format', 'Category', 'Count', 'Offset', 'Post ID'])
         ->and(array_column($attrs, 'description'))
         ->toBe([
             'Preferred output format',
@@ -36,6 +36,5 @@ it('labels and describes every field of the Shortcake form', function (): void {
             'Number of news articles to display',
             'Number of news articles to skip',
             'Specific ID of article',
-            'Preferred background color',
         ]);
 });
