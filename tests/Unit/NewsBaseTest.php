@@ -171,7 +171,28 @@ describe('process_attributes()', function (): void {
         'quote and bracket removed' => ['bg-gray" onclick="x<b>', 'bg-gray onclickxb'],
         'only junk' => ['"<>', ''],
         'empty' => ['', ''],
+        'junk between classes leaves no extra space' => ['"<> bg-gray "<> wide', 'bg-gray wide'],
     ]);
+
+    it('passes only the class tokens to sanitize_html_class, none for surrounding space', function (): void {
+        $seen = [];
+        Functions\when('sanitize_html_class')->alias(static function ($class) use (&$seen) {
+            $seen[] = $class;
+
+            return $class;
+        });
+
+        $this->base->process_attributes(['style' => '  bg-gray  ']);
+
+        expect($seen)->toBe(['bg-gray']);
+    });
+
+    it('coerces a non-string object or style, as a filter-altered default can supply', function (): void {
+        $result = $this->base->process_attributes(['object' => 123, 'style' => 5]);
+
+        expect($result['object'])->toBe('json_data')
+            ->and($result['style'])->toBe('5');
+    });
 
     it('overrides a default with a local default of the same name', function (): void {
         $this->base->local_default_atts = ['host' => 'local.test'];
@@ -201,6 +222,29 @@ describe('process_attributes()', function (): void {
 
         expect($result['host'])->toBe('extended.test')
             ->and($result)->not->toHaveKey('local_host');
+    });
+
+    it('reads each on/off attribute as a boolean (#120)', function (string $attribute, mixed $value, bool $expected): void {
+        expect($this->base->process_attributes([$attribute => $value])[$attribute])->toBe($expected);
+    })->with(function (): Generator {
+        $values = [
+            'false' => false, 'False' => false, '0' => false, '' => false, 'no' => false, 'Off' => false, ' off ' => false,
+            '1' => true, 'true' => true, 'yes' => true, 'on' => true, '2' => true, '0.0' => true,
+        ];
+        foreach (['hide_title', 'local', 'local_only', 'include_link', 'hide_img', 'hide_author', 'hide_date'] as $attribute) {
+            foreach ($values as $value => $expected) {
+                yield "{$attribute}=\"{$value}\"" => [$attribute, (string) $value, $expected];
+            }
+        }
+    });
+
+    it('reads an absent on/off attribute as off and leaves every other attribute as passed (#120)', function (): void {
+        $result = $this->base->process_attributes(['count' => '5', 'category' => 'false', 'offset' => '0']);
+
+        expect($result['hide_img'])->toBeFalse()
+            ->and($result['count'])->toBe('5')
+            ->and($result['category'])->toBe('false')
+            ->and($result['offset'])->toBe('0');
     });
 
     it('passes the shortcode name to shortcode_atts so its filter runs', function (): void {
@@ -332,6 +376,13 @@ describe('build_initial_request()', function (): void {
         expect($this->base->build_initial_request($this->remote, $this->atts)['url'])->toBe('ESCAPED/postsab');
     });
 
+    it('accepts a non-string query, as a filter-altered default can supply', function (): void {
+        $this->atts['query'] = 123;
+
+        expect($this->base->build_initial_request($this->remote, $this->atts)['url'])
+            ->toBe('https://news.uams.edu/wp-json/wp/v2/123');
+    });
+
     it('limits the query to a route under the REST base', function (string $query, string $expected): void {
         $this->atts['query'] = $query;
 
@@ -386,6 +437,15 @@ describe('allowed hosts', function (): void {
         'another domain' => ['example.com', false],
         'empty' => ['', false],
     ]);
+});
+
+describe('allowed hosts in mixed case', function (): void {
+    it('matches a filtered host written in upper case', function (): void {
+        Filters\expectApplied('uamswp_news_syndicate_allowed_hosts')->andReturn(['Partner.TEST']);
+
+        expect($this->base->is_allowed_host('partner.test'))->toBeTrue()
+            ->and($this->base->is_allowed_host('www.partner.test'))->toBeTrue();
+    });
 });
 
 describe('get_request_url()', function (): void {

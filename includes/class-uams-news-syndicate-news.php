@@ -247,9 +247,9 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
             $atts['count'] = absint($atts['count']) + absint($atts['offset']);
         }
         if ($atts['count']) {
-            $count = (absint($atts['count']) > 100) ? 100 : $atts['count'];
+            $count = min(absint($atts['count']), 100);
             $request_url = add_query_arg([
-                'per_page' => absint($count),
+                'per_page' => $count,
             ], $request_url);
         }
         $request_url = add_query_arg([
@@ -274,7 +274,7 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
             $last_changed = wp_cache_get_last_changed('uamswp-news');
             $cache_key = md5($request_url).':'.$last_changed;
             // The local request runs as the current user, so only anonymous results are shared through the cache.
-            $new_data = is_user_logged_in() ? false : wp_cache_get($cache_key, 'uamswp-news');
+            $new_data = is_user_logged_in() ? null : wp_cache_get($cache_key, 'uamswp-news');
             if (! is_array($new_data)) {
                 $request = WP_REST_Request::from_url($request_url);
                 $response = rest_do_request($request);
@@ -329,15 +329,14 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
             // A per_page of 0 is rejected by the REST API (its minimum is 1), so it is sent only with a count.
             $local_query = [];
             if ($local_atts['count']) {
-                $local_count = (absint($local_atts['count']) > 100) ? 100 : $local_atts['count'];
-                $local_query['per_page'] = absint($local_count);
+                $local_query['per_page'] = min(absint($local_atts['count']), 100);
             }
             $local_query['_embed'] = '';
             $request_url = add_query_arg($local_query, $request_url);
             $last_changed = wp_cache_get_last_changed('uamswp-news');
             $cache_key = md5($request_url).':'.$last_changed;
             // The local request runs as the current user, so only anonymous results are shared through the cache.
-            $local_data = is_user_logged_in() ? false : wp_cache_get($cache_key, 'uamswp-news');
+            $local_data = is_user_logged_in() ? null : wp_cache_get($cache_key, 'uamswp-news');
             if (! is_array($local_data)) {
                 $request = WP_REST_Request::from_url($request_url);
                 $response = rest_do_request($request);
@@ -405,7 +404,6 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
 								<ul class="uamswp-news-syndication-list">
 									<?php
                                     $offset_x = 0;
-            $categorylink = '';
             $categoryname = '';
             foreach ($new_data as $content) {
                 if ($offset_x < absint($atts['offset'])) {
@@ -416,7 +414,6 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
                 if (str_contains($content->link, get_home_url())) { // Local
                     if ($content->terms) {
                         foreach ($content->terms as $cat_id) {
-                            $categorylink = get_category_link($cat_id);
                             $categoryname = get_category($cat_id)->name;
                             break;
                         }
@@ -426,13 +423,11 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
                         foreach ($content->terms as $cat) {
                             if (str_contains($atts['category'], $cat->slug)) {
                                 $categoryname = $cat->name;
-                                $categorylink = $atts['scheme'].'://'.$atts['host'].'/category/'.$cat->slug.'/';
                                 break;
                             }
                         }
                     } else {
                         foreach ($content->terms as $cat) {
-                            $categorylink = $atts['scheme'].'://'.$atts['host'].'/category/'.$cat->slug.'/';
                             $categoryname = $cat->name;
                         }
                     }
@@ -460,7 +455,6 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
 							<div class="item-container">
 							<?php
                             $offset_x = 0;
-            $categorylink = '';
             $categoryname = '';
             foreach ($new_data as $content) {
                 if ($offset_x < absint($atts['offset'])) {
@@ -560,7 +554,6 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
                         }
                     } else {
                         foreach ($content->terms as $cat) {
-                            $categorylink = $atts['scheme'].'://'.$atts['host'].'/category/'.$cat->slug.'/';
                             $categoryname = $cat->name;
                         }
                     }
@@ -646,7 +639,7 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
 									<!-- <style>.uamswp-news-syndication-grid a.more {display: none;}</style> -->
 									<?php
                                     $offset_x = 0;
-            $count = 1;
+            $is_first = true;
             $categorylink = '';
             $categoryname = '';
             // echo '<script>var ' . esc_js( $atts['object'] ) . ' = ' . wp_json_encode( $new_data ) .';</script>';
@@ -675,7 +668,6 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
                         }
                     } else {
                         foreach ($content->terms as $cat) {
-                            $categorylink = $atts['scheme'].'://'.$atts['host'].'/category/'.$cat->slug.'/';
                             $categoryname = $cat->name;
                         }
                     }
@@ -706,7 +698,7 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
                 // 	}
                 // }
                 ?>
-										<?php if ($count === 1) { ?>
+										<?php if ($is_first) { ?>
 										<div class="col-12 col-sm-7 col-md-12 col-lg-7 featured">
 											<div class="item" itemscope itemtype="http://schema.org/NewsArticle">
 												<meta itemscope itemprop="mainEntityOfPage"  itemType="https://schema.org/WebPage" itemid="<?php echo esc_url($content->link); ?>"/>
@@ -746,7 +738,7 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
 										<?php } ?>
 
 										<?php
-                $count++;
+                $is_first = false;
             }
             ?>
 									</div>
@@ -887,7 +879,6 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
 				<div class="uamswp-news-syndication-container">
 					<?php
                     $offset_x = 0;
-            $categorylink = '';
             $categoryname = '';
             foreach ($new_data as $content) {
                 if ($offset_x < absint($atts['offset'])) {
@@ -1118,10 +1109,11 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
                     $data = $media_response->data;
                     $data = (array) $data['media_details']['sizes']; // Make it an array to for syntax Object -> vs Array []
 
+                    // Not `thumbnail`: its square crop looks blurry stretched to the column (#176).
                     if (isset($data['post-thumbnail'])) {
                         $subset->thumbnail = $data['post-thumbnail']['source_url'];
-                    } elseif (isset($data['thumbnail'])) {
-                        $subset->thumbnail = $data['thumbnail']['source_url'];
+                    } elseif (isset($data['aspect-16-9-small'])) {
+                        $subset->thumbnail = $data['aspect-16-9-small']['source_url'];
                     } else {
                         $subset->thumbnail = $media_response->data['source_url'];
                     }

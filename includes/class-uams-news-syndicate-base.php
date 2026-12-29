@@ -17,6 +17,8 @@ class UAMS_Syndicate_News_Base
 
     // A property default is not an executable line, so coverage never attributes it to a test and
     // its mutants report as uncovered. NewsBaseTest pins every value of it.
+    // RemoveArrayItem makes one mutant per item of this one array (23), so no marker here can remove one
+    // mutant per mutator it names; tests/mutate-ignore-breadth.baseline.json records the finding (#131).
     // @pest-mutate-ignore:RemoveArrayItem,FalseToTrue,EmptyStringToNotEmpty,IncrementInteger,DecrementInteger
     /**
      * Default attributes applied to all shortcodes that extend this base.
@@ -139,16 +141,24 @@ class UAMS_Syndicate_News_Base
 
         $atts = shortcode_atts($defaults, $atts, $this->shortcode_name);
 
+        // Shortcode attributes are text, so `false` arrives as a truthy string. Read each on/off attribute once, here,
+        // so every format sees a real boolean.
+        foreach (['hide_title', 'local', 'local_only', 'include_link', 'hide_img', 'hide_author', 'hide_date'] as $attribute) {
+            if (array_key_exists($attribute, $atts)) {
+                $atts[$attribute] = $this->read_on_off($atts[$attribute]);
+            }
+        }
+
         // Attributes that are echoed into markup or script only accept the values they can hold.
-        if (! in_array($atts['scheme'] ?? '', ['http', 'https'], true)) {
+        if (($atts['scheme'] ?? null) !== 'http') {
             $atts['scheme'] = 'https';
         }
 
-        if (! preg_match('/^[A-Za-z_$][A-Za-z0-9_$]*$/', (string) ($atts['object'] ?? ''))) {
+        if (! preg_match('/^[A-Za-z_$][A-Za-z0-9_$]*$/', (string) ($atts['object'] ?? null))) {
             $atts['object'] = 'json_data';
         }
 
-        if (! in_array($atts['news_position'] ?? '', ['left', 'right'], true)) {
+        if (($atts['news_position'] ?? null) !== 'right') {
             $atts['news_position'] = 'left';
         }
 
@@ -156,6 +166,18 @@ class UAMS_Syndicate_News_Base
         $atts['style'] = implode(' ', array_filter($style_classes));
 
         return $atts;
+    }
+
+    /**
+     * Read an on/off attribute. `0`, `false`, `no`, `off` and an empty value, in any case (a boolean `false` casts to empty),
+     * are off, and anything else is on.
+     *
+     * @param  mixed  $value  The attribute value.
+     * @return bool True if the option is on.
+     */
+    private function read_on_off($value): bool
+    {
+        return ! in_array(strtolower(trim((string) $value)), ['', '0', 'false', 'no', 'off'], true);
     }
 
     /**

@@ -2,7 +2,6 @@
 - [Nothing shows, and the page source has a script tag](#nothing-shows-and-the-page-source-has-a-script-tag)
 - [The heading shows but no posts](#the-heading-shows-but-no-posts)
 - [The category or tag is ignored](#the-category-or-tag-is-ignored)
-- [A hide option hides when set to false](#a-hide-option-hides-when-set-to-false)
 - [New posts do not appear](#new-posts-do-not-appear)
 
 ## Nothing shows, and the page source has an error comment
@@ -39,13 +38,6 @@ The list shows posts from every category even though `category` is set.
 
 **Fix:** see [What the source site has to provide](Shortcode-attributes.md#what-the-source-site-has-to-provide).
 
-## A hide option hides when set to false
-
-`hide_img="false"` or `hide_date="false"` still hides the image or date.
-
-**Cause:** attribute values are text, and some formats treat any non-empty text, the word `false` included, as on.
-
-**Fix:** leave the attribute out to turn the option off. Use `1` to turn it on.
 
 ## New posts do not appear
 

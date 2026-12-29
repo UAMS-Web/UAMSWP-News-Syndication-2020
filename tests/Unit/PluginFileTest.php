@@ -55,10 +55,13 @@ function loadPluginFile(array $header = ['version' => 'mocked-version']): array
 }
 
 it('defines the three constants in order, each once', function (): void {
+    // PHP 8.5 appends this sentence to the "already defined" warning; PHP 8.4 does not.
+    $suffix = PHP_VERSION_ID >= 80500 ? ', this will be an error in PHP 9' : '';
+
     expect(loadPluginFile())->toBe([
-        'Constant UAMS_NEWS_ROOT_URL already defined',
-        'Constant UAMS_NEWS_PATH already defined',
-        'Constant UAMS_NEWS_VERSION already defined',
+        'Constant UAMS_NEWS_ROOT_URL already defined'.$suffix,
+        'Constant UAMS_NEWS_PATH already defined'.$suffix,
+        'Constant UAMS_NEWS_VERSION already defined'.$suffix,
     ]);
 });
 

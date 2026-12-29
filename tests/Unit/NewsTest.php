@@ -670,6 +670,19 @@ describe('display_shortcode()', function (): void {
             ->and($ids($this->captured['data']))->toBe([2, 1]);
     });
 
+    it('reads local and local_only as on/off text (#120)', function (string $value, array $urls): void {
+        $this->restResponse = static fn () => newsResponse(200, [newsLocalPost()]);
+
+        $this->news->display_shortcode(['host' => 'news.uams.edu', 'local' => $value, 'count' => '5']);
+
+        expect($this->restUrls)->toBe($urls);
+    })->with([
+        'false is off' => ['false', []],
+        'zero is off' => ['0', []],
+        'one is on' => ['1', ['https://this.test/wp-json/wp/v2/posts?per_page=5&_embed=']],
+        'true is on' => ['true', ['https://this.test/wp-json/wp/v2/posts?per_page=5&_embed=']],
+    ]);
+
     it('keeps a remote post over a local one with the same timestamp', function () use ($ids): void {
         $this->body = (string) json_encode([newsRemotePost(['id' => 1, 'date' => '2024-01-01T00:00:00'])]);
         $this->restResponse = static fn () => newsResponse(200, [newsLocalPost(['id' => 2, 'date' => '2024-01-01T00:00:00'])]);
@@ -1013,13 +1026,18 @@ describe('process_local_posts()', function (): void {
             ->toBe('');
     });
 
-    it('uses the thumbnail size when there is no post-thumbnail size (#64)', function (): void {
-        newsStubLocalMedia(['thumbnail', 'aspect-16-9']);
+    it('picks the thumbnail from post-thumbnail, then aspect-16-9-small, then the original (#176)', function (array $sizes, string $expected): void {
+        newsStubLocalMedia($sizes);
 
-        $subset = current($this->news->process_local_posts([newsLocalPost(newsLocalLinks())], ['output' => 'json']));
+        $subset = current($this->news->process_local_posts([newsLocalPost(newsLocalLinks())], ['output' => 'excerpts']));
 
-        expect($subset->thumbnail)->toBe('https://img.test/local-thumbnail.jpg');
-    });
+        expect($subset->thumbnail)->toBe("https://img.test/local-{$expected}.jpg");
+    })->with([
+        'post-thumbnail first' => [['post-thumbnail', 'aspect-16-9-small', 'thumbnail'], 'post-thumbnail'],
+        'both sizes' => [['thumbnail', 'aspect-16-9-small'], 'aspect-16-9-small'],
+        'thumbnail alone' => [['thumbnail'], 'original'],
+        'no resized picture' => [[], 'original'],
+    ]);
 
     it('uses the 16:9 size without a small image when the small size is absent', function (): void {
         newsStubLocalMedia(['post-thumbnail', 'aspect-16-9']);
