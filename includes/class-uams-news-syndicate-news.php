@@ -325,9 +325,8 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
             // `site` names a remote site and would override the host set above.
             $local_atts['site'] = '';
             $local_atts['count'] = $atts['count'];
-            $local_url = $this->get_request_url($local_atts);
-            $request = $this->build_initial_request($local_url, $local_atts);
-            $request_url = $this->build_taxonomy_filters($local_atts, $request['url']);
+            // rest_url() is this site's REST address under any permalink structure; plain ones use `?rest_route=`.
+            $request_url = $this->build_taxonomy_filters($local_atts, rest_url('wp/v2/'.$this->sanitized_query($local_atts['query'])));
             // A per_page of 0 is rejected by the REST API (its minimum is 1), so it is sent only with a count.
             $local_query = [];
             if ($local_atts['count']) {
