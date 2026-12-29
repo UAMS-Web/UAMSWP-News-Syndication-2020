@@ -385,7 +385,7 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
     {
 
         ob_start();
-        $style = $atts['style'] ? ' '.esc_attr($atts['style']) : '';
+        $style = $atts['style'] ? ' '.$atts['style'] : '';
         // By default, we output a JSON object that can then be used by a script.
         if ($atts['output'] === 'json') {
             echo '<!-- UAMSWP Output JSON -->';
@@ -394,7 +394,7 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
         } elseif ($atts['output'] === 'headlines') {
             ?>
             <!-- UAMSWP Output Headlines -->
-			<section class="uamswp-news-syndication-wrapper uams-module uamswp-news-syndication-headlines<?php echo $style; ?>" aria-label="<?php echo $atts['news_title'] ? esc_html($atts['news_title']) : 'News &amp; Announcements'; ?>">
+			<section class="uamswp-news-syndication-wrapper uams-module uamswp-news-syndication-headlines<?php echo esc_attr($style); ?>" aria-label="<?php echo $atts['news_title'] ? esc_html($atts['news_title']) : 'News &amp; Announcements'; ?>">
 				<div class="container-fluid">
 					<div class="row">
 						<div class="col-12">
@@ -446,7 +446,7 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
         } elseif ($atts['output'] === 'excerpts') {
             ?>
             <!-- UAMSWP Output Excerpts -->
-			<section class="uamswp-news-syndication-wrapper uams-module uamswp-news-syndication-excerpts<?php echo $style; ?>" aria-label="<?php echo $atts['news_title'] ? esc_html($atts['news_title']) : 'News &amp; Announcements'; ?>">
+			<section class="uamswp-news-syndication-wrapper uams-module uamswp-news-syndication-excerpts<?php echo esc_attr($style); ?>" aria-label="<?php echo $atts['news_title'] ? esc_html($atts['news_title']) : 'News &amp; Announcements'; ?>">
 				<div class="container-fluid">
 					<div class="row">
 						<div class="col-12">
@@ -490,7 +490,7 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
 														<span class="news-item-byline-author" itemprop="author" itemscope itemtype="http://schema.org/Person"><small itemprop="name"><?php echo esc_html($content->author_name); ?></small></span>
 													<?php } ?>
 													</div>
-													<div class="news-item-excerpt" itemprop="articleBody"><?php echo preg_replace('#<a class="more"(.*?)</a>#', '', wp_kses_post($content->excerpt)); ?></div>
+													<div class="news-item-excerpt" itemprop="articleBody"><?php echo wp_kses_post(preg_replace('#<a class="more"(.*?)</a>#', '', wp_kses_post($content->excerpt))); ?></div>
 													<a class="btn btn-primary stretched-link" href="<?php echo esc_url($content->link); ?>" itemprop="url" aria-label="<?php echo esc_attr(wp_strip_all_tags($content->title)); ?>" data-moduletitle="<?php echo $atts['news_title'] ? esc_html($atts['news_title']) : 'News &amp; Announcements'; ?>" data-categorytitle="<?php echo esc_attr($categoryname); ?>">Read more</a>
 													<span itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
 														<meta itemprop="name" content="University of Arkansas for Medical Sciences"/>
@@ -517,7 +517,7 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
         } elseif ($atts['output'] === 'cards') {
             ?>
             <!-- UAMSWP Output Cards -->
-			<section class="uamswp-news-syndication-wrapper uams-module<?php echo $style; ?>" aria-label="<?php echo $atts['news_title'] ? esc_html($atts['news_title']) : 'News &amp; Announcements'; ?>">
+			<section class="uamswp-news-syndication-wrapper uams-module<?php echo esc_attr($style); ?>" aria-label="<?php echo $atts['news_title'] ? esc_html($atts['news_title']) : 'News &amp; Announcements'; ?>">
 				<div class="uamswp-news-syndication-cards">
 					<div class="container-fluid">
 						<div class="row">
@@ -570,14 +570,14 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
 																<?php } elseif (isset($content->image) && $content->image) { ?>
 																<img src="<?php echo esc_url($content->image); ?>" alt="<?php echo esc_html($content->imagealt); ?>" itemprop="url">
 																<?php } else { ?>
-															<img src="<?php echo plugin_dir_url(__DIR__).'images/uams_logo.jpg'; ?>" alt="UAMS Logo" itemprop="url">
+															<img src="<?php echo esc_url(plugin_dir_url(__DIR__).'images/uams_logo.jpg'); ?>" alt="UAMS Logo" itemprop="url">
 															<?php } ?>
 														</picture>
 													</div>
 												<?php } ?>
 												<div class="card-body">
 													<h3 class="card-title h5" itemprop="headline"><?php echo wp_kses_post($content->title); ?></h3>
-													<?php echo preg_replace('#<a class="more"(.*?)</a>#', '', wp_kses_post($content->excerpt)); ?>
+													<?php echo wp_kses_post(preg_replace('#<a class="more"(.*?)</a>#', '', wp_kses_post($content->excerpt))); ?>
 													<!-- <p class="card-text" itemprop="articleBody"></p> -->
 													<a href="<?php echo esc_url($content->link); ?>" class="btn btn-primary stretched-link" aria-label="<?php echo esc_attr(wp_strip_all_tags($content->title)); ?>" itemprop="url" data-moduletitle="<?php echo $atts['news_title'] ? esc_html($atts['news_title']) : 'News &amp; Announcements'; ?>" data-categorytitle="<?php echo esc_attr($categoryname); ?>">Read more</a>
 												</div>
@@ -628,7 +628,7 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
         } elseif ($atts['output'] === 'grid') {
             ?>
             <!-- UAMSWP Output Grid -->
-			<section class="uamswp-news-syndication-wrapper uams-module uamswp-news-syndication-grid<?php echo $style; ?>" aria-label="<?php echo $atts['news_title'] ? esc_html($atts['news_title']) : 'News &amp; Announcements'; ?>">
+			<section class="uamswp-news-syndication-wrapper uams-module uamswp-news-syndication-grid<?php echo esc_attr($style); ?>" aria-label="<?php echo $atts['news_title'] ? esc_html($atts['news_title']) : 'News &amp; Announcements'; ?>">
 				<div class="container-fluid">
 					<div class="row">
 						<div class="col-12">
@@ -705,12 +705,12 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
 												<meta itemscope itemprop="mainEntityOfPage"  itemType="https://schema.org/WebPage" itemid="<?php echo esc_url($content->link); ?>"/>
 												<?php if (! $atts['hide_img']) { ?>
 												<picture itemprop="image" itemscope itemtype="https://schema.org/ImageObject">
-													<?php if (isset($content->image) && $content->image) { ?><img src="<?php echo esc_url($content->image); ?>" alt="<?php echo esc_html($content->imagecaption); ?>" itemprop="url"><?php } else { ?><img src="<?php echo plugin_dir_url(__DIR__).'images/uams_logo.jpg'; ?>" alt="" itemprop="url"><?php } ?>
+													<?php if (isset($content->image) && $content->image) { ?><img src="<?php echo esc_url($content->image); ?>" alt="<?php echo esc_html($content->imagecaption); ?>" itemprop="url"><?php } else { ?><img src="<?php echo esc_url(plugin_dir_url(__DIR__).'images/uams_logo.jpg'); ?>" alt="" itemprop="url"><?php } ?>
 												</picture>
 												<?php } ?>
 												<h3 class="h4" itemprop="headline"><?php echo wp_kses_post($content->title); ?></h3>
 												<span itemprop="articleBody">
-												<p><?php echo preg_replace('#<a class="more"(.*?)</a>#', '', wp_kses_post($content->excerpt)); ?></p>
+												<p><?php echo wp_kses_post(preg_replace('#<a class="more"(.*?)</a>#', '', wp_kses_post($content->excerpt))); ?></p>
 												</span>
 												<a href="<?php echo esc_url($content->link); ?>" class="btn btn-primary stretched-link" itemprop="url" aria-label="<?php echo esc_attr(wp_strip_all_tags($content->title)); ?>" data-moduletitle="<?php echo $atts['news_title'] ? esc_html($atts['news_title']) : 'News &amp; Announcements'; ?>" data-categorytitle="<?php echo esc_attr($categoryname); ?>">Read more</a>
 												<span class="news-item-byline-author" itemprop="author" itemscope itemtype="http://schema.org/Person"><meta itemprop="name" content="<?php echo esc_html($content->author_name); ?>"/></span>
@@ -732,7 +732,7 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
 												<div class="item" itemscope itemtype="http://schema.org/NewsArticle">
 													<meta itemscope itemprop="mainEntityOfPage"  itemType="https://schema.org/WebPage" itemid="<?php echo esc_url($content->link); ?>"/>
 													<h3 class="h5"><?php echo wp_kses_post($content->title); ?></h3>
-													<p><?php echo preg_replace('#<a class="more"(.*?)</a>#', '', wp_kses_post($content->excerpt)); ?></p>
+													<p><?php echo wp_kses_post(preg_replace('#<a class="more"(.*?)</a>#', '', wp_kses_post($content->excerpt))); ?></p>
 													<a class="btn btn-primary stretched-link" href="<?php echo esc_url($content->link); ?>" aria-label="<?php echo esc_attr(wp_strip_all_tags($content->title)); ?>" data-moduletitle="<?php echo $atts['news_title'] ? esc_html($atts['news_title']) : 'News &amp; Announcements'; ?>" data-categorytitle="<?php echo esc_attr($categoryname); ?>">Read more</a>
 												</div>
 											</div>
@@ -761,7 +761,7 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
 			</section>
 			<?php
         } elseif ($atts['output'] === 'side') {
-            $image_position = $atts['news_position'] ? esc_attr($atts['news_position']) : 'left';
+            $image_position = $atts['news_position'] ?: 'left';
             ?>
 			<!-- UAMSWP Output Side-by-Side Image & Text -->
 			<?php
@@ -834,17 +834,17 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
                 // 		}
                 // 	}
                 // }
-                $article_id = esc_attr($content->ID);
+                $article_id = $content->ID;
                 ?>
 			<?php echo '<script>var '.esc_js($atts['object']).' = '.wp_json_encode($new_data).';</script>'; ?>
-			<section class="uamswp-news-syndication-wrapper uams-module<?php echo $style; ?> no-padding side-by-side image-on-<?php echo $image_position; ?> image-background-center"id="side-by-side-<?php echo $article_id; ?>" aria-label="<?php echo $atts['news_title'] ? esc_html($atts['news_title']) : 'News &amp; Announcements'; ?>">
+			<section class="uamswp-news-syndication-wrapper uams-module<?php echo esc_attr($style); ?> no-padding side-by-side image-on-<?php echo esc_attr($image_position); ?> image-background-center"id="side-by-side-<?php echo esc_attr($article_id); ?>" aria-label="<?php echo $atts['news_title'] ? esc_html($atts['news_title']) : 'News &amp; Announcements'; ?>">
 				<div class="uamswp-news-syndication-side">
 				<?php echo '<script>var '.esc_js($atts['object']).' = '.wp_json_encode($new_data).';</script>'; ?>
 					<div class="container-fluid">
 						<div class="row">
 							<div class="col-12 col-md-6 image-container" aria-label="<?php echo isset($content->imagealt) ? esc_html($content->imagealt) : 'UAMS logo'; ?>" role="img">
 								<style>
-									#side-by-side-<?php echo $article_id; ?> .image-container { background-image: url("<?php echo isset($content->image) && ! empty($content->image) ? esc_url($content->image) : plugin_dir_url(__DIR__).'images/uams_logo.jpg'; ?>"); }
+									#side-by-side-<?php echo esc_attr($article_id); ?> .image-container { background-image: url("<?php echo isset($content->image) && ! empty($content->image) ? esc_url($content->image) : esc_url(plugin_dir_url(__DIR__).'images/uams_logo.jpg'); ?>"); }
 								</style>
 								<div class="image-inner-container">
 								</div>
@@ -855,7 +855,7 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
 										<?php if (isset($categoryname) && isset($categorylink)) { ?><span class="category"><a href="<?php echo esc_url($categorylink); ?>" aria-label="See more <?php echo esc_attr($categoryname); ?> stories" data-moduletitle="<?php echo $atts['news_title'] ? esc_html($atts['news_title']) : 'News &amp; Announcements'; ?>" data-categorytitle="<?php echo esc_attr($categoryname); ?>"><?php echo esc_html($categoryname); ?></a></span><span class="sr-only">: </span><?php } ?>
 										<span class="title"><?php echo wp_kses_post($content->title); ?></span>
 									</h2>
-									<p><?php echo preg_replace('#<a class="more"(.*?)</a>#', '', wp_kses_post($content->excerpt)); ?></p>
+									<p><?php echo wp_kses_post(preg_replace('#<a class="more"(.*?)</a>#', '', wp_kses_post($content->excerpt))); ?></p>
 									<div class="cta-container">
 										<a class="btn btn-primary" href="<?php echo esc_url($content->link); ?>" aria-label="Read <?php echo esc_attr(wp_strip_all_tags($content->title)); ?>" data-moduletitle="<?php echo $atts['news_title'] ? esc_html($atts['news_title']) : 'News &amp; Announcements'; ?>" data-categorytitle="<?php echo esc_attr($categoryname ?? ''); ?>">Read more</a>
 										<?php
@@ -876,7 +876,7 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
         } elseif ($atts['output'] === 'full') {
             ?>
             <!-- UAMSWP Output Full -->
-			<section class="uamswp-news-syndication-wrapper uams-module<?php echo $style; ?>" aria-label="<?php echo $atts['news_title'] ? esc_html($atts['news_title']) : 'News &amp; Announcements'; ?>">
+			<section class="uamswp-news-syndication-wrapper uams-module<?php echo esc_attr($style); ?>" aria-label="<?php echo $atts['news_title'] ? esc_html($atts['news_title']) : 'News &amp; Announcements'; ?>">
 				<div class="uamswp-news-syndication-container">
 					<?php
                     $offset_x = 0;

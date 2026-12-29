@@ -45,6 +45,7 @@ jobs:
       floor-lint-command: >-
         find . -name '*.php' -not -path './vendor/*' -not -path './tests/*' -not -path './.*/*' -print0
         | xargs -0 -r -n1 php -l
+      phpcs: true
       download-archive: true
       download-archive-command: node .claude/skills/download-archive-check/check-download-archive.mjs
 
