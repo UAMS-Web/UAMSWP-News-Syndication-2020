@@ -4,7 +4,6 @@
 - [The category or tag is ignored](#the-category-or-tag-is-ignored)
 - [Local posts are missing](#local-posts-are-missing)
 - [A fatal error about get_site() on a single site](#a-fatal-error-about-get_site-on-a-single-site)
-- [A hide option hides when set to false](#a-hide-option-hides-when-set-to-false)
 - [New posts do not appear](#new-posts-do-not-appear)
 - [The editor form's Post ID or Background Color has no effect](#the-editor-forms-post-id-or-background-color-has-no-effect)
 
@@ -57,14 +56,6 @@ The page stops rendering, and the PHP error log shows `Call to undefined functio
 **Cause:** `local` or `local_only` is set on a site that is not part of a multisite network. Those options read the current site's address with `get_site()`, which WordPress defines only on multisite.
 
 **Fix:** remove `local` or `local_only`, and set `host` to this site's own address to list its posts. See [Point the shortcode at this site](Adding-this-sites-posts-to-a-news-list.md#point-the-shortcode-at-this-site).
-
-## A hide option hides when set to false
-
-`hide_img="false"` or `hide_date="false"` still hides the image or date.
-
-**Cause:** attribute values are text, and some formats treat any non-empty text, the word `false` included, as on.
-
-**Fix:** leave the attribute out to turn the option off. Use `1` to turn it on.
 
 ## New posts do not appear
 

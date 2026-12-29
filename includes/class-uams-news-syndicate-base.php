@@ -141,6 +141,14 @@ class UAMS_Syndicate_News_Base
 
         $atts = shortcode_atts($defaults, $atts, $this->shortcode_name);
 
+        // Shortcode attributes are text, so `false` arrives as a truthy string. Read each on/off attribute once, here,
+        // so every format sees a real boolean.
+        foreach (['hide_title', 'local', 'local_only', 'include_link', 'hide_img', 'hide_author', 'hide_date'] as $attribute) {
+            if (array_key_exists($attribute, $atts)) {
+                $atts[$attribute] = $this->read_on_off($atts[$attribute]);
+            }
+        }
+
         // Attributes that are echoed into markup or script only accept the values they can hold.
         if (($atts['scheme'] ?? null) !== 'http') {
             $atts['scheme'] = 'https';
@@ -158,6 +166,18 @@ class UAMS_Syndicate_News_Base
         $atts['style'] = implode(' ', array_filter($style_classes));
 
         return $atts;
+    }
+
+    /**
+     * Read an on/off attribute. `0`, `false`, `no`, `off` and an empty value, in any case (a boolean `false` casts to empty),
+     * are off, and anything else is on.
+     *
+     * @param  mixed  $value  The attribute value.
+     * @return bool True if the option is on.
+     */
+    private function read_on_off($value): bool
+    {
+        return ! in_array(strtolower(trim((string) $value)), ['', '0', 'false', 'no', 'off'], true);
     }
 
     /**

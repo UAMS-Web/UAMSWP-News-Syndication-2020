@@ -1,6 +1,6 @@
 Every attribute `[uamswp_news]` accepts, grouped by what it controls. The defaults come from `$defaults_atts` in [`includes/class-uams-news-syndicate-base.php`](https://github.com/UAMS-Web/UAMSWP-News-Syndication-2020/blob/master/includes/class-uams-news-syndicate-base.php), and a site can change them with the [`uamswp_news_syndicate_default_atts`](Hooks.md#filters) filter.
 
-Shortcode attributes are text. For the on/off attributes, `1` turns the option on and leaving the attribute out turns it off. Do not write `="false"`: some formats test the raw value, and the word `false` counts as on there.
+Shortcode attributes are text. For the on/off attributes, `1` or `true` turns the option on, and `0`, `false`, an empty value or leaving the attribute out turns it off; the same value means the same thing in every format.
 
 ## Where the posts come from
 
