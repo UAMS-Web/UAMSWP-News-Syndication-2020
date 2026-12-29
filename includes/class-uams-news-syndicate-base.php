@@ -9,11 +9,6 @@ declare(strict_types=1);
 class UAMS_Syndicate_News_Base
 {
     /**
-     * The on/off attributes, normalized to booleans by process_attributes().
-     */
-    private const BOOLEAN_ATTRIBUTES = ['hide_title', 'local', 'local_only', 'include_link', 'hide_img', 'hide_author', 'hide_date'];
-
-    /**
      * Default path used to consume the REST API from an individual site.
      *
      * @var string
@@ -148,7 +143,7 @@ class UAMS_Syndicate_News_Base
 
         // Shortcode attributes are text, so `false` arrives as a truthy string. Read each on/off attribute once, here,
         // so every format sees a real boolean.
-        foreach (self::BOOLEAN_ATTRIBUTES as $attribute) {
+        foreach (['hide_title', 'local', 'local_only', 'include_link', 'hide_img', 'hide_author', 'hide_date'] as $attribute) {
             if (array_key_exists($attribute, $atts)) {
                 $atts[$attribute] = $this->read_on_off($atts[$attribute]);
             }
