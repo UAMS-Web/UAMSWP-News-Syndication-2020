@@ -20,7 +20,10 @@ When no posts come back, `headlines`, `excerpts`, `cards` and `grid` still print
 
 ## Images
 
-The thumbnail used by `excerpts` is the source site's `post-thumbnail` size, then `thumbnail`, then the full image.
+The thumbnail used by `excerpts` is the first of these the post's image has:
+
+- **A remote post:** `post-thumbnail`, `thumbnail`, the full image.
+- **A local post:** `post-thumbnail`, `aspect-16-9-small`, the full image.
 
 The larger image used by the other formats is the first size the post's image has:
 

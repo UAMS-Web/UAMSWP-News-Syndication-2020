@@ -1121,10 +1121,11 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
                     $data = $media_response->data;
                     $data = (array) $data['media_details']['sizes']; // Make it an array to for syntax Object -> vs Array []
 
+                    // Not `thumbnail`: its square crop looks blurry stretched to the column (#176).
                     if (isset($data['post-thumbnail'])) {
                         $subset->thumbnail = $data['post-thumbnail']['source_url'];
-                    } elseif (isset($data['thumbnail'])) {
-                        $subset->thumbnail = $data['thumbnail']['source_url'];
+                    } elseif (isset($data['aspect-16-9-small'])) {
+                        $subset->thumbnail = $data['aspect-16-9-small']['source_url'];
                     } else {
                         $subset->thumbnail = $media_response->data['source_url'];
                     }
