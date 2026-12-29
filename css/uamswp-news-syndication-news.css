@@ -62,7 +62,8 @@
   	width: 50px;
   	background-color: #c9c9c9;
 }
-.uamswp-news-syndication-excerpts img {
+/* The uams-2020 theme styles these pictures itself, so the round thumbnail is left out there. */
+:where(body:not(.wp-child-theme-uams-2020)) .uamswp-news-syndication-excerpts img {
 	-webkit-border-radius: 100%;
 	-moz-border-radius: 100%;
   	border-radius: 100%;
@@ -116,7 +117,7 @@
 	display: inline-block;
 }
 
-/* Lazy Loader fix -> uamshealth */
+/* Lazy loader fix for UAMS Health */
 .uamswp-news-syndication-full .wp-caption img:first-child {
 	display: none;
 }
