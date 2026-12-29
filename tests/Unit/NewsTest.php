@@ -728,6 +728,19 @@ describe('display_shortcode()', function (): void {
         'site in a subdirectory' => ['https://this.test/blog', 'https://this.test/blog/wp-json/wp/v2/posts?per_page=5&_embed='],
     ]);
 
+    it('reads this site and not `site` for local posts (#167)', function (string $attribute, array $expected) use ($ids): void {
+        $this->body = (string) json_encode([newsRemotePost(['id' => 1, 'date' => '2024-01-01T00:00:00'])]);
+        $this->restResponse = static fn () => newsResponse(200, [newsLocalPost(['id' => 2, 'date' => '2024-02-01T00:00:00'])]);
+
+        $this->news->display_shortcode(['site' => 'news.uams.edu/research/', $attribute => '1', 'count' => '5']);
+
+        expect($this->restUrls)->toBe(['https://this.test/wp-json/wp/v2/posts?per_page=5&_embed='])
+            ->and($ids($this->captured['data']))->toBe($expected);
+    })->with([
+        'local' => ['local', [2, 1]],
+        'local_only' => ['local_only', [2]],
+    ]);
+
     it('reads this site address from get_site() on a multisite network (#118)', function (): void {
         Functions\when('is_multisite')->justReturn(true);
         Functions\when('get_site')->justReturn((object) ['domain' => 'sub.uams.edu', 'path' => '/news/']);

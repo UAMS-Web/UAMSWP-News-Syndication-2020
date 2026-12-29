@@ -7,7 +7,7 @@ Shortcode attributes are text. For the on/off attributes, `1` or `true` turns th
 | Attribute | Default | Effect |
 | --- | --- | --- |
 | `host` | the plugin's default news site | Host name to read posts from, such as `news.example.edu`. |
-| `site` | empty | Host and path, such as `news.example.edu/research/`, for a site below the host's root. Overrides `host` when set. |
+| `site` | empty | Host and path, such as `news.example.edu/research/`, for a site below the host's root. Overrides `host` when set. Does not change where `local` and `local_only` read this site's own posts from. |
 | `scheme` | `https` | The scheme of the category links the formats print: `http` or `https`, and any other value becomes `https`. Requests to a remote host are always made over https. |
 | `query` | `posts` | The REST route under `wp-json/wp/v2/` to read. Only letters, digits, `_`, `-` and `/` are kept; an empty result falls back to `posts`. |
 | `local` | off | `1` merges this site's posts into the remote results; see [Adding this site's posts to a news list](Adding-this-sites-posts-to-a-news-list.md). |
