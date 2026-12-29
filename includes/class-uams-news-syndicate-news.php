@@ -322,6 +322,8 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
                 $home_url_data = wp_parse_url(trailingslashit(get_home_url()));
                 $local_atts['host'] = $home_url_data['host'].$home_url_data['path'];
             }
+            // `site` names a remote site and would override the host set above.
+            $local_atts['site'] = '';
             $local_atts['count'] = $atts['count'];
             $local_url = $this->get_request_url($local_atts);
             $request = $this->build_initial_request($local_url, $local_atts);
