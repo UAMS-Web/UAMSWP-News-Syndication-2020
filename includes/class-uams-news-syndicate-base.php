@@ -252,6 +252,19 @@ class UAMS_Syndicate_News_Base
     }
 
     /**
+     * The route under the REST base that a list reads, limited to path characters.
+     *
+     * @param  mixed  $query  The `query` attribute.
+     * @return string Route under `wp/v2/`; `posts` when nothing is left.
+     */
+    protected function sanitized_query($query): string
+    {
+        $query = trim(preg_replace('#[^a-z0-9_/-]#i', '', (string) $query), '/');
+
+        return $query === '' ? 'posts' : $query;
+    }
+
+    /**
      * Processes a given site URL and shortcode attributes into data to be used for the
      * request.
      *
@@ -289,11 +302,7 @@ class UAMS_Syndicate_News_Base
             }
         }
 
-        // The query is a route under the REST base, so it is limited to path characters.
-        $query = trim(preg_replace('#[^a-z0-9_/-]#i', '', (string) $atts['query']), '/');
-        if ($query === '') {
-            $query = 'posts';
-        }
+        $query = $this->sanitized_query($atts['query']);
 
         $request_url = esc_url($url_scheme.'://'.$site_url['host'].$site_url['path'].$this->default_path).$query;
         // echo '<script>console.log("URL: '. $request_url .'");</script>';

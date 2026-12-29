@@ -119,6 +119,7 @@ function newsStubRequestFunctions(): void
     Functions\when('sanitize_html_class')->alias(static fn ($class) => preg_replace('/[^A-Za-z0-9_-]/', '', (string) $class));
     Functions\when('is_user_logged_in')->justReturn(false);
     Functions\when('get_home_url')->justReturn('https://this.test/');
+    Functions\when('rest_url')->alias(static fn ($path = '') => rtrim((string) get_home_url(), '/').'/wp-json/'.$path);
     Functions\when('is_multisite')->justReturn(false);
 }
 
@@ -741,15 +742,21 @@ describe('display_shortcode()', function (): void {
         'local_only' => ['local_only', [2]],
     ]);
 
-    it('reads this site address from get_site() on a multisite network (#118)', function (): void {
+    it('reads this site through `?rest_route=` with plain permalinks (#181)', function (): void {
+        Functions\when('rest_url')->alias(static fn ($path = '') => 'https://this.test/index.php?rest_route=/'.$path);
+        $this->restResponse = static fn () => newsResponse(200, [newsLocalPost()]);
+
+        $this->news->display_shortcode(['host' => 'news.uams.edu', 'local_only' => '1', 'count' => '5']);
+
+        expect($this->restUrls)->toBe(['https://this.test/index.php?rest_route=/wp/v2/posts&per_page=5&_embed='])
+            ->and($this->captured['data'])->toHaveCount(1);
+    });
+
+    it('reads this site own REST address on a multisite network (#118)', function (): void {
         Functions\when('is_multisite')->justReturn(true);
         Functions\when('get_site')->justReturn((object) ['domain' => 'sub.uams.edu', 'path' => '/news/']);
-        Functions\when('get_blog_details')->alias(
-            static fn (array $args, $get_all = true) => $args['domain'] === 'sub.uams.edu' ? (object) ['blog_id' => 5] : false
-        );
-        Functions\when('get_home_url')->alias(
-            static fn ($blog_id = null) => $blog_id === 5 ? 'https://sub.uams.edu/news/' : 'https://this.test/'
-        );
+        Functions\when('get_home_url')->justReturn('https://sub.uams.edu/news/');
+        Functions\when('get_blog_details')->justReturn(false);
         $this->restResponse = static fn () => newsResponse(200, [newsLocalPost()]);
 
         $this->news->display_shortcode(['host' => 'news.uams.edu', 'local_only' => '1', 'count' => '5']);
@@ -757,6 +764,29 @@ describe('display_shortcode()', function (): void {
         expect($this->restUrls)->toBe(['https://sub.uams.edu/news/wp-json/wp/v2/posts?per_page=5&_embed='])
             ->and($this->captured['data'])->toHaveCount(1);
     });
+
+    it('hands the taxonomy filter this site as `host` and no `site` for local posts (#167)', function (bool $multisite, string $host): void {
+        Functions\when('is_multisite')->justReturn($multisite);
+        Functions\when('get_site')->justReturn((object) ['domain' => 'sub.uams.edu', 'path' => '/news/']);
+        Functions\when('get_home_url')->justReturn('https://this.test/blog');
+        Functions\when('get_blog_details')->justReturn(false);
+        $seen = [];
+        Filters\expectApplied('uamswp_news_syndicate_taxonomy_filters')->andReturnUsing(
+            static function (string $url, array $atts) use (&$seen): string {
+                $seen[] = [$atts['host'], $atts['site']];
+
+                return $url;
+            }
+        );
+
+        $this->news->display_shortcode(['site' => 'news.uams.edu/research/', 'local_only' => '1']);
+
+        // The first call builds the remote request; the last one builds this site's.
+        expect(end($seen))->toBe([$host, '']);
+    })->with([
+        'single site' => [false, 'this.test/blog/'],
+        'multisite' => [true, 'sub.uams.edu/news/'],
+    ]);
 
     it('caches the merged local result under the local URL key', function (): void {
         $url = 'https://this.test/wp-json/wp/v2/posts?_embed=';
