@@ -958,6 +958,7 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
                 $subset->link = $post->link;
                 $subset->date = $post->date;
                 $subset->title = $post->title->rendered;
+                $subset->terms = []; // The list markup reads this; headlines carry no categories.
             } else {
                 $subset->ID = $post->id;
                 $subset->date = $post->date; // In time zone of requested site
@@ -1089,6 +1090,7 @@ class UAMS_Syndicate_News extends UAMS_Syndicate_News_Base
                 $subset->link = $post['link'];
                 $subset->date = $post['date'];
                 $subset->title = $post['title']['rendered'];
+                $subset->terms = []; // The list markup reads this; headlines carry no categories.
             } else {
                 $subset->ID = $post['id'];
                 $subset->date = $post['date']; // In time zone of requested site

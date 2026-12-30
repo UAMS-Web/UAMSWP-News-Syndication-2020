@@ -866,6 +866,7 @@ describe('process_remote_posts()', function (): void {
                 'link' => 'https://news.uams.edu/a/',
                 'date' => '2024-05-01T10:00:00',
                 'title' => 'A title',
+                'terms' => [],
             ]);
     });
 
@@ -993,6 +994,7 @@ describe('process_local_posts()', function (): void {
             'link' => 'https://this.test/b/',
             'date' => '2024-06-01T10:00:00',
             'title' => 'B title',
+            'terms' => [],
         ]);
     });
 
