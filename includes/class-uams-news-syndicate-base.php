@@ -304,7 +304,10 @@ class UAMS_Syndicate_News_Base
 
         $query = $this->sanitized_query($atts['query']);
 
-        $request_url = esc_url($url_scheme.'://'.$site_url['host'].$site_url['path'].$this->default_path).$query;
+        // rest_url() is this site's REST address under any permalink structure; a plain one has no `wp-json` path.
+        $request_url = $atts['scheme'] === 'local'
+            ? rest_url('wp/v2/'.$query)
+            : esc_url($url_scheme.'://'.$site_url['host'].$site_url['path'].$this->default_path).$query;
         // echo '<script>console.log("URL: '. $request_url .'");</script>';
         $request = [
             'url' => $request_url,

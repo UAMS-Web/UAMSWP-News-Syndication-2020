@@ -310,12 +310,21 @@ describe('build_initial_request()', function (): void {
 
     it('marks a request for this site as local, with site 1 and the home URL scheme', function (): void {
         Functions\when('get_home_url')->justReturn('http://this.test/sub');
+        Functions\when('rest_url')->alias(static fn ($path = '') => 'http://this.test/sub/wp-json/'.$path);
 
         expect($this->base->build_initial_request(['host' => 'this.test', 'path' => '/sub/'], $this->atts))->toBe([
             'url' => 'http://this.test/sub/wp-json/wp/v2/posts',
             'scheme' => 'local',
             'site_id' => 1,
         ]);
+    });
+
+    it('builds a request for this site from its REST address, which plain permalinks change (#188)', function (): void {
+        Functions\when('get_home_url')->justReturn('https://this.test/');
+        Functions\when('rest_url')->alias(static fn ($path = '') => 'https://this.test/index.php?rest_route=/'.$path);
+
+        expect($this->base->build_initial_request(['host' => 'this.test', 'path' => '/'], $this->atts)['url'])
+            ->toBe('https://this.test/index.php?rest_route=/wp/v2/posts');
     });
 
     it('does not treat the same host on a different path as this site', function (): void {
