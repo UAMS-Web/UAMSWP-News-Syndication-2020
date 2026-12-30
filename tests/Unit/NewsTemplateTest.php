@@ -179,6 +179,37 @@ describe('headlines', function (): void {
     })->with(newsTemplateSharedCases());
 });
 
+it('lists processed headlines posts without a PHP warning (#189)', function (string $method, mixed $post, string $link): void {
+    $news = new UAMS_Syndicate_News;
+    $warnings = [];
+    set_error_handler(static function (int $errno, string $message) use (&$warnings): bool {
+        $warnings[] = $message;
+
+        return true;
+    });
+
+    try {
+        $posts = $news->{$method}([$post], ['output' => 'headlines']);
+        $html = newsTemplateRender($posts, newsTemplateAtts('headlines', ['category' => 'alpha']));
+    } finally {
+        restore_error_handler();
+    }
+
+    expect($warnings)->toBe([])
+        ->and($html)->toContain('href="'.$link.'"');
+})->with([
+    'this site' => [
+        'process_local_posts',
+        ['id' => 1, 'link' => 'https://this.test/a/', 'date' => '2024-05-01T10:00:00', 'title' => ['rendered' => 'A']],
+        'https://this.test/a/',
+    ],
+    'remote, with `category` set' => [
+        'process_remote_posts',
+        (object) ['link' => 'https://news.uams.edu/a/', 'date' => '2024-05-01T10:00:00', 'title' => (object) ['rendered' => 'A']],
+        'https://news.uams.edu/a/',
+    ],
+]);
+
 describe('excerpts', function (): void {
     it('renders', function (array $overrides, array $posts): void {
         expect(newsTemplateRender($posts, newsTemplateAtts('excerpts', $overrides)))->toMatchSnapshot();
