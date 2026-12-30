@@ -752,6 +752,16 @@ describe('display_shortcode()', function (): void {
             ->and($this->captured['data'])->toHaveCount(1);
     });
 
+    it('lists a `host` that is this site with plain permalinks (#188)', function (): void {
+        Functions\when('rest_url')->alias(static fn ($path = '') => 'https://this.test/index.php?rest_route=/'.$path);
+        $this->restResponse = static fn () => newsResponse(200, [newsLocalPost()]);
+
+        $this->news->display_shortcode(['host' => 'this.test', 'count' => '5']);
+
+        expect($this->restUrls)->toBe(['https://this.test/index.php?rest_route=/wp/v2/posts&per_page=5&_embed='])
+            ->and($this->captured['data'])->toHaveCount(1);
+    });
+
     it('reads this site own REST address on a multisite network (#118)', function (): void {
         Functions\when('is_multisite')->justReturn(true);
         Functions\when('get_site')->justReturn((object) ['domain' => 'sub.uams.edu', 'path' => '/news/']);
